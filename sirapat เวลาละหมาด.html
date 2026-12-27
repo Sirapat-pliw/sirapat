@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382f">
+  <title>เวลาละหมาดทั่วโลก | Prayer Times</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #12382f;
+      --green-2: #1d5142;
+      --mint: #e9f2ec;
+      --gold: #d6b568;
+      --paper: #fffefa;
+      --ink: #23362f;
+      --muted: #6d7d74;
+      --line: #e3e9e1;
+      --shadow: 0 14px 40px #15392b12;
+      font-family: Tahoma, "Noto Sans Thai", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: #f4f6f1; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px max(20px, calc((100% - 1120px) / 2)) 34px;
+      color: white;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 3 43 25 66 36 43 47 36 69 29 47 6 36 29 25Z' fill='none' stroke='%23fff' stroke-opacity='.08'/%3E%3C/svg%3E"),
+        linear-gradient(125deg, #102f29, #1b5141);
+      background-size: 72px 72px, auto;
+    }
+    .hero-inner { position: relative; z-index: 2; max-width: 1120px; margin: auto; }
+    .brand { color: #e5cf96; font-size: .82rem; letter-spacing: .08em; }
+    h1 { margin: 10px 0 4px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .hero p { margin: 0; color: #d4e2d9; }
+    .hanging-crescent {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: max(24px, calc((100% - 1080px) / 2));
+      width: 76px;
+      height: 140px;
+      color: var(--gold);
+      opacity: .92;
+      pointer-events: none;
+    }
+    .mosque-silhouette {
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      width: min(100%, 1100px);
+      height: 150px;
+      color: #d6c18b;
+      opacity: .22;
+      pointer-events: none;
+    }
+    .page { width: min(1120px, 100% - 32px); margin: -16px auto 40px; }
+    .panel {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid #34614e;
+      border-radius: 18px;
+      color: #f8fbf7;
+      background-color: #174336;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 3 43 25 66 36 43 47 36 69 29 47 6 36 29 25Z' fill='none' stroke='%23fff' stroke-opacity='.09'/%3E%3C/svg%3E"),
+        linear-gradient(140deg, #1c4a3a, #12382f);
+      background-size: 72px 72px, auto;
+      box-shadow: 0 14px 40px #15392b24;
+    }
+    .panel h2, .panel h3 { color: #fffefa; }
+    .panel .muted, .panel .status, .panel .footnote,
+    .panel .today, .panel th, .panel .reminder-status { color: #d1e2d5; }
+    .panel .error { color: #ffd0c6; }
+    .location-panel { position: relative; z-index: 2; }
+    #prayerPanel > :not(.mosque-watermark) { position: relative; z-index: 1; }
+    .mosque-watermark {
+      position: absolute;
+      z-index: 0;
+      right: 28px;
+      bottom: 140px;
+      width: min(42%, 300px);
+      color: #d6c18b;
+      opacity: .14;
+      pointer-events: none;
+    }
+    .section-title { margin: 0 0 14px; color: #fffefa; font-size: 1.12rem; }
+    .search-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .search-row input { flex: 1 1 260px; }
+    input, select {
+      min-height: 44px;
+      padding: 9px 12px;
+      color: var(--ink);
+      border: 1px solid #d7e0d7;
+      border-radius: 10px;
+      background: white;
+    }
+    input:focus, select:focus, button:focus-visible, a:focus-visible {
+      outline: 3px solid #d6b56888;
+      outline-offset: 2px;
+    }
+    .primary, .secondary, .quiet {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .primary { color: white; background: var(--green-2); }
+    .primary:hover { background: var(--green); }
+    .secondary { color: var(--green); background: var(--mint); }
+    .quiet { color: var(--green); background: transparent; border: 1px solid var(--line); }
+    .location-name { margin: 15px 0 0; color: #fffefa; font-weight: 700; }
+    .muted, .status { color: var(--muted); font-size: .9rem; }
+    .status { min-height: 1.4em; margin: 9px 0 0; }
+    .results { display: grid; gap: 8px; margin-top: 12px; }
+    .result {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      text-align: left;
+    }
+    .result:hover { border-color: var(--gold); background: #fffdf6; }
+    .toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0 14px;
+    }
+    .toolbar h2 { margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    .field { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; }
+    .today { margin: 0 0 16px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .prayer {
+      position: relative;
+      min-height: 118px;
+      padding: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+    .prayer::after {
+      position: absolute;
+      right: -18px;
+      bottom: -24px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--mint);
+      content: "";
+    }
+    .prayer.next { border-color: var(--gold); background: #fffdf5; }
+    .prayer.next::after { background: #f8edcc; }
+    .prayer-name { position: relative; z-index: 1; color: var(--muted); }
+    .prayer-time { position: relative; z-index: 1; display: block; margin-top: 8px; color: var(--green); font-size: 1.65rem; font-weight: 700; }
+    .prayer-note { position: relative; z-index: 1; color: var(--muted); font-size: .8rem; }
+    .info-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 16px; }
+    .info-box { padding: 17px; border: 1px solid #ffffff24; border-radius: 14px; background: #ffffff12; }
+    .info-box h3 { margin: 0 0 7px; font-size: 1rem; }
+    .info-box p { margin: 0; color: #e0ede3; line-height: 1.7; }
+    .reminder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .reminder-status { min-height: 1.4em; margin: 0; color: var(--muted); font-size: .85rem; }
+    .calendar-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .calendar-head h2 { margin: 0; color: #fffefa; font-size: 1.15rem; }
+    .calendar-head strong { color: #f6e9bf; }
+    .calendar-actions { display: flex; gap: 7px; align-items: center; }
+    .calendar-wrap { margin-top: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid #ffffff24; text-align: left; }
+    th { color: var(--muted); font-size: .82rem; font-weight: 600; }
+    td { color: #f3f8f3; font-size: .9rem; }
+    tr.special { background: #d6b56820; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; color: #5d4b1c; background: #f5e8bd; font-size: .78rem; }
+    .footnote { margin: 16px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.7; }
+    .error { color: #a33b32; }
+    .loading { opacity: .6; pointer-events: none; }
+    footer { padding: 0 16px 28px; color: var(--muted); text-align: center; font-size: .82rem; }
+
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .info-row { grid-template-columns: 1fr; }
+      .panel { padding: 17px; }
+    }
+    @media (max-width: 420px) {
+      .grid { gap: 8px; }
+      .prayer { min-height: 106px; padding: 12px; }
+      .prayer-time { font-size: 1.4rem; }
+      .toolbar { align-items: start; flex-direction: column; }
+      .hanging-crescent { right: 8px; width: 54px; height: 110px; }
+      .mosque-watermark { right: 12px; bottom: 160px; width: 52%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">GLOBAL SALAH · الصَّلَاة</div>
+      <h1>เวลาละหมาดทั่วโลก</h1>
+      <p>ค้นหาเวลาละหมาด ปฏิทินรอมฎอน และวันอีดตามเมืองของคุณ</p>
+    </div>
+    <svg class="hanging-crescent" viewBox="0 0 76 140" fill="none" aria-hidden="true">
+      <path d="M38 0v43" stroke="currentColor" stroke-width="1.5" />
+      <path d="M43 47a24 24 0 1 0 23 35A21 21 0 0 1 43 47Z" fill="currentColor" />
+      <path d="m21 93 2.5 5.5L29 101l-5.5 2.5L21 109l-2.5-5.5L13 101l5.5-2.5L21 93Z" fill="currentColor" />
+      <circle cx="55" cy="112" r="2" fill="currentColor" />
+    </svg>
+    <svg class="mosque-silhouette" viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true">
+      <path d="M0 205h1200v25H0zM95 205V95h34v110zm-5-110h44l-22-28zm12-12h20V55h-20zm-5-28h30l-15-24zm141 150V122h34v83zm-6-83h46l-23-26zm174 83v-61h42v61zm-8-61h58l-29-30zM420 205v-72h360v72zm-16-72h392L600 78zm42-4q8-72 57-85 49 13 57 85z"/>
+      <path d="M555 205v-84h90v84zm-9-84h108L600 72zm-7-3q8-58 61-69 53 11 61 69zm221 87v-61h42v61zm-8-61h58l-29-30zm175 61V95h34v110zm-5-110h44l-22-28zm12-28h20V55h-20zm-5-28h30l-15-24z"/>
+    </svg>
+  </header>
+
+  <main class="page">
+    <section class="panel location-panel" aria-labelledby="locationTitle">
+      <h2 class="section-title" id="locationTitle">เลือกสถานที่</h2>
+      <div class="search-row">
+        <input id="locationInput" type="search" autocomplete="off" placeholder="ค้นหาเมืองหรือจังหวัด เช่น Chiang Mai, Thailand" aria-label="ค้นหาเมือง จังหวัด หรือประเทศ">
+        <button class="primary" id="searchButton" type="button">ค้นหา</button>
+        <button class="secondary" id="geoButton" type="button">ใช้ตำแหน่งของฉัน</button>
+      </div>
+      <div class="results" id="locationResults" aria-live="polite"></div>
+      <p class="location-name" id="locationName">ตัวอย่างสถานที่: Bangkok, Thailand</p>
+      <p class="muted" id="zoneName">ตัวอย่างเวลา · Asia/Bangkok</p>
+      <p class="status" id="locationStatus" role="status">ค้นหาเมืองหรือใช้ตำแหน่งของคุณเพื่อดูเวลาท้องถิ่น</p>
+    </section>
+
+    <div class="toolbar">
+      <h2>เวลาละหมาด</h2>
+      <div class="controls">
+        <label class="field">วันที่
+          <input id="dateInput" type="date">
+        </label>
+        <label class="field">วิธีคำนวณ
+          <select id="methodSelect">
+            <option value="20">อินโดนีเซีย (Kemenag)</option>
+            <option value="17">มาเลเซีย (JAKIM)</option>
+            <option value="11">สิงคโปร์ (MUIS)</option>
+            <option value="3">Muslim World League</option>
+            <option value="2">ISNA (อเมริกาเหนือ)</option>
+            <option value="4">Umm al-Qura (มักกะฮ์)</option>
+            <option value="5">อียิปต์</option>
+            <option value="1">Karachi</option>
+            <option value="13">ตุรกี</option>
+          </select>
+        </label>
+        <button class="quiet" id="refreshButton" type="button">อัปเดต</button>
+      </div>
+    </div>
+    <p class="today" id="dateSummary">กำลังโหลดข้อมูล…</p>
+
+    <section class="panel" id="prayerPanel" aria-label="เวลาละหมาดประจำวัน">
+      <svg class="mosque-watermark" viewBox="0 0 360 170" fill="currentColor" aria-hidden="true">
+        <path d="M0 153h360v17H0zm20 0V77h18v76zm-4-76h26L29 60zm7-19h12V43H23zm-3-17h18l-9-15zm42 112V98h22v55zm-4-55h30L73 81zm67 55V91h132v62zm-9-62h150l-75-43zm16-3q5-43 59-53 54 10 59 53zm144 65V77h18v76zm-4-76h26l-13-17z"/>
+      </svg>
+      <div class="grid" id="prayerGrid" aria-live="polite"></div>
+      <div class="info-row">
+        <div class="info-box">
+          <h3>🌙 รอมฎอน · เวลาถือศีลอด</h3>
+          <p id="fastingInfo">เวลาสิ้นสุดซะฮูรและเริ่มถือศีลอดคือฟัจญ์ร ส่วนเวลาอิฟฏอรคือมัฆริบ</p>
+        </div>
+        <div class="info-box">
+          <h3>🕌 วันสำคัญตามปฏิทินฮิจเราะห์</h3>
+          <p id="eventInfo">กำลังตรวจสอบวันที่ฮิจเราะห์…</p>
+        </div>
+      </div>
+      <div class="reminder-row">
+        <button class="secondary" id="reminderButton" type="button">เปิดแจ้งเตือนเวลาอะซาน</button>
+        <p class="reminder-status" id="reminderStatus" role="status">การแจ้งเตือนใช้เสียงเตือนสั้น ๆ ไม่ใช่เสียงบันทึกอะซาน</p>
+      </div>
+      <p class="status" id="prayerStatus" role="status"></p>
+    </section>
+
+    <section class="panel" style="margin-top:18px" aria-labelledby="calendarTitle">
+      <div class="calendar-head">
+        <h2 id="calendarTitle">ปฏิทินเวลาละหมาด · รอมฎอนและวันอีด</h2>
+        <div class="calendar-actions">
+          <button class="quiet" id="prevMonth" type="button" aria-label="เดือนก่อนหน้า">‹</button>
+          <strong id="monthLabel"></strong>
+          <button class="quiet" id="nextMonth" type="button" aria-label="เดือนถัดไป">›</button>
+        </div>
+      </div>
+      <div class="calendar-wrap">
+        <table>
+          <thead>
+            <tr><th>วันที่</th><th>ฮิจเราะห์</th><th>ฟัจญ์ร</th><th>ซุฮ์ริ</th><th>อัศริ</th><th>มัฆริบ</th><th>อิชาอ์</th><th>หมายเหตุ</th></tr>
+          </thead>
+          <tbody id="calendarBody"><tr><td colspan="8">กำลังโหลดปฏิทิน…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="footnote">วันเริ่มต้นรอมฎอนและวันอีดในปฏิทินเป็นการคำนวณเบื้องต้น อาจต่างกันตามการประกาศเห็นจันทร์เสี้ยวของแต่ละประเทศ โปรดยึดประกาศจากหน่วยงานศาสนาในพื้นที่ของคุณเป็นหลัก</p>
+    </section>
+    <p class="footnote">ข้อมูลคำนวณจากพิกัดและวิธีคำนวณที่เลือก การแจ้งเตือนต้องอนุญาตในเบราว์เซอร์และเปิดหน้านี้ค้างไว้ เสียงแจ้งเตือนเป็นเพียงเสียงเตือนสั้น ๆ ไม่ใช่เสียงบันทึกอะซาน โปรดตรวจสอบเวลาจริงกับมัสยิดหรือหน่วยงานในท้องถิ่น</p>
+  </main>
+  <footer>เวลาท้องถิ่นของสถานที่ที่เลือก · อาจแตกต่างจากตารางของมัสยิดในพื้นที่</footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const API = "https://api.aladhan.com/v1";
+      const GEOCODE = "https://geocoding-api.open-meteo.com/v1/search";
+      const PRAYERS = [
+        ["Fajr", "ฟัจญ์ร", "เริ่มถือศีลอด"],
+        ["Sunrise", "พระอาทิตย์ขึ้น", ""],
+        ["Dhuhr", "ซุฮ์ริ", ""],
+        ["Asr", "อัศริ", ""],
+        ["Maghrib", "มัฆริบ", "ละศีลอด"],
+        ["Isha", "อิชาอ์", ""]
+      ];
+      const MONTHS_TH = ["มุฮัรรอม", "ศอฟัร", "รอบีอุลเอาวัล", "รอบีอุลอาคิร", "ญุมาดัลอูลา", "ญุมาดัลอาคิเราะฮ์", "เราะญับ", "ชะอ์บาน", "รอมฎอน", "เชาวาล", "ซุลเกาะอ์ดะฮ์", "ซุลฮิจญะฮ์"];
+      const state = {
+        location: {
+          name: "Bangkok, Thailand",
+          latitude: 13.7563,
+          longitude: 100.5018,
+          timezone: "Asia/Bangkok"
+        },
+        month: new Date().getMonth() + 1,
+        year: new Date().getFullYear(),
+        calendar: [],
+        selectedDay: "",
+        requestId: 0,
+        todayTimings: null,
+        remindersEnabled: false,
+        notifiedToday: new Set(),
+        alarmDate: "",
+        audioContext: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const dateInput = $("dateInput");
+
+      function locationDate(timezone, date = new Date()) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(date);
+        const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+        return `${value.year}-${value.month}-${value.day}`;
+      }
+
+      function displayDate(dateString) {
+        const [year, month, day] = dateString.split("-").map(Number);
+        return new Intl.DateTimeFormat("th-TH", {
+          dateStyle: "full", timeZone: "UTC"
+        }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+      }
+
+      function requestUrl(path, params) {
+        const query = new URLSearchParams(params);
+        return `${API}/${path}?${query.toString()}`;
+      }
+
+      async function fetchApi(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`บริการข้อมูลตอบกลับ ${response.status}`);
+        const payload = await response.json();
+        if (payload.code !== 200 || !payload.data) {
+          throw new Error(payload.status || "ไม่พบข้อมูลสำหรับสถานที่นี้");
+        }
+        return payload.data;
+      }
+
+      function dateForApi(dateString) {
+        const [year, month, day] = dateString.split("-");
+        return `${day}-${month}-${year}`;
+      }
+
+      function currentParams() {
+        return {
+          latitude: String(state.location.latitude),
+          longitude: String(state.location.longitude),
+          method: $("methodSelect").value,
+          timezonestring: state.location.timezone
+        };
+      }
+
+      function cleanTime(value) {
+        return String(value || "--:--").split(" ")[0];
+      }
+
+      function hijriDateText(hijri) {
+        if (!hijri || !hijri.day || !hijri.month) return "ไม่พบวันที่ฮิจเราะห์";
+        const monthNumber = Number(hijri.month.number);
+        const monthName = MONTHS_TH[monthNumber - 1] || hijri.month.en || "";
+        return `${hijri.day} ${monthName} ${hijri.year} ฮ.ศ.`;
+      }
+
+      function specialDay(hijri) {
+        if (!hijri || !hijri.month) return "";
+        const month = Number(hijri.month.number);
+        const day = Number(hijri.day);
+        if (month === 9) return day === 1 ? "เริ่มรอมฎอน (คาดการณ์)" : `รอมฎอน วันที่ ${day}`;
+        if (month === 10 && day === 1) return "อีดิลฟิฏร์ (คาดการณ์)";
+        if (month === 12 && day === 10) return "อีดิลอัฎฮา (คาดการณ์)";
+        return "";
+      }
+
+      function showError(id, message) {
+        const element = $(id);
+        element.textContent = message;
+        element.classList.add("error");
+      }
+
+      function clearError(id) {
+        $(id).classList.remove("error");
+      }
+
+      function getPrayerRecords(timings) {
+        return PRAYERS.map(([key, label, note]) => ({
+          key, label, note, time: cleanTime(timings[key])
+        }));
+      }
+
+      function renderPrayers(data, dateString) {
+        const grid = $("prayerGrid");
+        const records = getPrayerRecords(data.timings);
+        const now = new Date();
+        const todayAtLocation = locationDate(state.location.timezone, now);
+        state.todayTimings = dateString === todayAtLocation ? data.timings : null;
+        const localTime = new Intl.DateTimeFormat("en-GB", {
+          timeZone: state.location.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+        }).format(now);
+        const next = dateString === todayAtLocation
+          ? records.findIndex((item) => item.time > localTime && item.key !== "Sunrise")
+          : -1;
+
+        grid.replaceChildren();
+        for (let index = 0; index < records.length; index += 1) {
+          const item = records[index];
+          const card = document.createElement("div");
+          card.className = `prayer${index === next ? " next" : ""}`;
+          const name = document.createElement("span");
+          name.className = "prayer-name";
+          name.textContent = item.label + (index === next ? " · ถัดไป" : "");
+          const time = document.createElement("strong");
+          time.className = "prayer-time";
+          time.textContent = item.time;
+          const note = document.createElement("span");
+          note.className = "prayer-note";
+          note.textContent = item.note || "เวลาท้องถิ่น";
+          card.append(name, time, note);
+          grid.appendChild(card);
+        }
+
+        $("dateSummary").textContent = `${displayDate(dateString)} · ${hijriDateText(data.date && data.date.hijri)} · ${state.location.timezone}`;
+        const month = Number(data.date && data.date.hijri && data.date.hijri.month && data.date.hijri.month.number);
+        const day = Number(data.date && data.date.hijri && data.date.hijri.day);
+        $("fastingInfo").textContent = month === 9
+          ? `รอมฎอนวันที่ ${day} · สิ้นสุดซะฮูรและเริ่มถือศีลอดที่ฟัจญ์ร ${cleanTime(data.timings.Fajr)} · อิฟฏอรที่มัฆริบ ${cleanTime(data.timings.Maghrib)}`
+          : `เวลาสำหรับตารางถือศีลอด: เริ่มที่ฟัจญ์ร ${cleanTime(data.timings.Fajr)} · อิฟฏอรที่มัฆริบ ${cleanTime(data.timings.Maghrib)}`;
+        $("eventInfo").textContent = specialDay(data.date && data.date.hijri) || "ไม่มีวันสำคัญที่ระบุในวันนี้";
+      }
+
+      function playReminderChime() {
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextType) return;
+        if (!state.audioContext) state.audioContext = new AudioContextType();
+        if (state.audioContext.state === "suspended") state.audioContext.resume();
+
+        const startAt = state.audioContext.currentTime;
+        [660, 880].forEach((frequency, index) => {
+          const oscillator = state.audioContext.createOscillator();
+          const gain = state.audioContext.createGain();
+          const start = startAt + index * 0.28;
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+          oscillator.connect(gain);
+          gain.connect(state.audioContext.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.56);
+        });
+      }
+
+      async function enableReminders() {
+        if (!("Notification" in window)) {
+          $("reminderStatus").textContent = "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน";
+          return;
+        }
+        const permission = Notification.permission === "default"
+          ? await Notification.requestPermission()
+          : Notification.permission;
+        if (permission !== "granted") {
+          $("reminderStatus").textContent = "ไม่ได้รับอนุญาตให้แจ้งเตือน ปรับสิทธิ์เว็บไซต์ในเบราว์เซอร์แล้วลองใหม่";
+          return;
+        }
+        state.remindersEnabled = true;
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextType && !state.audioContext) {
+          state.audioContext = new AudioContextType();
+          if (state.audioContext.state === "suspended") await state.audioContext.resume();
+        }
+        $("reminderButton").textContent = "ปิดการแจ้งเตือน";
+        $("reminderStatus").textContent = "เปิดแจ้งเตือนแล้ว · เปิดหน้านี้ค้างไว้เพื่อรับการเตือน";
+      }
+
+      function disableReminders() {
+        state.remindersEnabled = false;
+        $("reminderButton").textContent = "เปิดแจ้งเตือนเวลาอะซาน";
+        $("reminderStatus").textContent = "ปิดการแจ้งเตือนแล้ว";
+      }
+
+      function checkPrayerReminder() {
+        if (!state.remindersEnabled || !state.todayTimings) return;
+        const now = new Date();
+        const today = locationDate(state.location.timezone, now);
+        if (state.alarmDate !== today) {
+          state.alarmDate = today;
+          state.notifiedToday.clear();
+        }
+        const currentTime = new Intl.DateTimeFormat("en-GB", {
+          timeZone: state.location.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+        }).format(now);
+        for (const [key, label] of PRAYERS) {
+          if (key === "Sunrise" || cleanTime(state.todayTimings[key]) !== currentTime || state.notifiedToday.has(key)) continue;
+          state.notifiedToday.add(key);
+          playReminderChime();
+          new Notification(`ถึงเวลาละหมาด${label}`, {
+            body: `${state.location.name} · ${currentTime} (${state.location.timezone})`
+          });
+        }
+      }
+
+      async function loadDay() {
+        const selectedDate = dateInput.value;
+        if (!selectedDate) return;
+        state.selectedDay = selectedDate;
+        const requestId = ++state.requestId;
+        clearError("prayerStatus");
+        $("prayerStatus").textContent = "กำลังโหลดเวลาละหมาด…";
+        try {
+          const params = { ...currentParams() };
+          const data = await fetchApi(requestUrl(`timings/${dateForApi(selectedDate)}`, params));
+          if (requestId !== state.requestId) return;
+          renderPrayers(data, selectedDate);
+          $("prayerStatus").textContent = "";
+        } catch (error) {
+          if (requestId !== state.requestId) return;
+          showError("prayerStatus", `โหลดเวลาละหมาดไม่สำเร็จ: ${error.message} · ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง`);
+        }
+      }
+
+      function monthName(year, month) {
+        return new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric", timeZone: "UTC" })
+          .format(new Date(Date.UTC(year, month - 1, 15)));
+      }
+
+      function renderCalendar(records) {
+        const body = $("calendarBody");
+        body.replaceChildren();
+        if (!records.length) {
+          const row = body.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 8;
+          cell.textContent = "ไม่พบข้อมูลปฏิทิน";
+          return;
+        }
+
+        const sorted = [...records].sort((a, b) => Number(a.date.gregorian.day) - Number(b.date.gregorian.day));
+        for (const entry of sorted) {
+          const row = body.insertRow();
+          const note = specialDay(entry.date.hijri);
+          if (note) row.className = "special";
+          const values = [
+            `${entry.date.gregorian.day} ${new Intl.DateTimeFormat("th-TH", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(state.year, state.month - 1, 15)))}`,
+            hijriDateText(entry.date.hijri),
+            cleanTime(entry.timings.Fajr),
+            cleanTime(entry.timings.Dhuhr),
+            cleanTime(entry.timings.Asr),
+            cleanTime(entry.timings.Maghrib),
+            cleanTime(entry.timings.Isha)
+          ];
+          for (const value of values) row.insertCell().textContent = value;
+          const noteCell = row.insertCell();
+          if (note) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = note;
+            noteCell.appendChild(badge);
+          } else {
+            noteCell.textContent = "—";
+          }
+        }
+      }
+
+      async function loadCalendar() {
+        $("monthLabel").textContent = monthName(state.year, state.month);
+        $("calendarBody").innerHTML = '<tr><td colspan="8">กำลังโหลดปฏิทิน…</td></tr>';
+        try {
+          const data = await fetchApi(requestUrl(`calendar/${state.year}/${state.month}`, currentParams()));
+          state.calendar = data;
+          renderCalendar(data);
+        } catch (error) {
+          $("calendarBody").innerHTML = "";
+          const row = $("calendarBody").insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 8;
+          cell.className = "error";
+          cell.textContent = `โหลดปฏิทินไม่สำเร็จ: ${error.message}`;
+        }
+      }
+
+      async function refreshAll() {
+        $("locationName").textContent = state.location.name;
+        $("zoneName").textContent = `เวลาท้องถิ่น · ${state.location.timezone}`;
+        if (!dateInput.value || !state.selectedDay) {
+          dateInput.value = locationDate(state.location.timezone);
+        }
+        await Promise.all([loadDay(), loadCalendar()]);
+      }
+
+      async function searchLocation() {
+        const query = $("locationInput").value.trim();
+        if (query.length < 2) {
+          $("locationStatus").textContent = "พิมพ์ชื่อเมืองหรือจังหวัดอย่างน้อย 2 ตัวอักษร";
+          return;
+        }
+        $("locationResults").replaceChildren();
+        $("locationStatus").textContent = "กำลังค้นหาสถานที่ทั่วโลก…";
+        clearError("locationStatus");
+        try {
+          const url = `${GEOCODE}?name=${encodeURIComponent(query)}&count=8&language=th&format=json`;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`ค้นหาสถานที่ตอบกลับ ${response.status}`);
+          const payload = await response.json();
+          const results = payload.results || [];
+          if (!results.length) {
+            $("locationStatus").textContent = "ไม่พบสถานที่ ลองค้นหาด้วยชื่อเมืองเป็นภาษาอังกฤษ";
+            return;
+          }
+          $("locationStatus").textContent = "เลือกสถานที่ที่ตรงกับคุณ:";
+          for (const place of results) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "result";
+            const area = [place.name, place.admin1, place.country].filter(Boolean);
+            button.textContent = `${area.join(", ")} · ${Number(place.latitude).toFixed(3)}, ${Number(place.longitude).toFixed(3)}`;
+            button.addEventListener("click", () => {
+              state.location = {
+                name: [place.name, place.admin1, place.country].filter(Boolean).join(", "),
+                latitude: place.latitude,
+                longitude: place.longitude,
+                timezone: place.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+              };
+              state.selectedDay = "";
+              $("locationResults").replaceChildren();
+              $("locationStatus").textContent = "";
+              refreshAll();
+            });
+            $("locationResults").appendChild(button);
+          }
+        } catch (error) {
+          showError("locationStatus", `ค้นหาสถานที่ไม่สำเร็จ: ${error.message}`);
+        }
+      }
+
+      function useGeolocation() {
+        if (!navigator.geolocation) {
+          showError("locationStatus", "เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง");
+          return;
+        }
+        $("locationStatus").textContent = "กำลังขอตำแหน่งจากอุปกรณ์…";
+        clearError("locationStatus");
+        navigator.geolocation.getCurrentPosition((position) => {
+          state.location = {
+            name: `พิกัดของฉัน (${position.coords.latitude.toFixed(3)}, ${position.coords.longitude.toFixed(3)})`,
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+          };
+          state.selectedDay = "";
+          $("locationStatus").textContent = "ใช้ตำแหน่งปัจจุบันแล้ว";
+          refreshAll();
+        }, (error) => {
+          const messages = {
+            1: "ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง คุณสามารถค้นหาเมืองด้วยตนเองได้",
+            2: "ระบุตำแหน่งไม่สำเร็จ ลองค้นหาเมืองด้วยตนเอง",
+            3: "การระบุตำแหน่งใช้เวลานานเกินไป ลองอีกครั้ง"
+          };
+          showError("locationStatus", messages[error.code] || "ไม่สามารถระบุตำแหน่งได้");
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+      }
+
+      function moveMonth(delta) {
+        const date = new Date(Date.UTC(state.year, state.month - 1 + delta, 1));
+        state.year = date.getUTCFullYear();
+        state.month = date.getUTCMonth() + 1;
+        loadCalendar();
+      }
+
+      $("searchButton").addEventListener("click", searchLocation);
+      $("locationInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") searchLocation();
+      });
+      $("geoButton").addEventListener("click", useGeolocation);
+      $("dateInput").addEventListener("change", loadDay);
+      $("methodSelect").addEventListener("change", () => Promise.all([loadDay(), loadCalendar()]));
+      $("refreshButton").addEventListener("click", refreshAll);
+      $("reminderButton").addEventListener("click", () => {
+        if (state.remindersEnabled) disableReminders();
+        else enableReminders();
+      });
+      $("prevMonth").addEventListener("click", () => moveMonth(-1));
+      $("nextMonth").addEventListener("click", () => moveMonth(1));
+
+      dateInput.value = locationDate(state.location.timezone);
+      state.selectedDay = dateInput.value;
+      window.setInterval(checkPrayerReminder, 15000);
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
